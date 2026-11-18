@@ -1,3 +1,7 @@
+*** pre alpha 0.1.33 *** 11/18 KM
+
+Going to stop working with tkinter for gui elements in the editor. Going to make my own ui elements buttons and entry boxes
+
 *** pre alpha 0.1.32 *** 11/12 KM
 
 Added new image assets and while trying to add the new door asset scene "updator" in the editor I will need how to update how I handle

@@ -1,8 +1,7 @@
-import pygame, sys
-import tkinter as tk
-from tkinter import ttk
+import pygame, sys, pygame_gui
 from scripts.scenemap import Scenemap
-from scripts.utils import SCREEN_SIZE, load_images, get_file_names, BASE_IMG_PATH
+from scripts.game_states.menu_state import UIMenu
+from scripts.utils import SCREEN_SIZE, load_images, get_file_names, BASE_IMG_PATH, FONT
 
 pygame.init()
 
@@ -28,7 +27,7 @@ class Editor():
         self.ctrl:bool
         self.scene_name: str
         self.bg: str
-        self.root: tk
+        self.state_stack: list
 
         # Initializing variables
         pygame.display.set_caption('Scene Editor')
@@ -63,15 +62,12 @@ class Editor():
 
         self.scene_name = 'untitled'
         self.bg = 'none'
-
-        self.root = tk.Tk()
-        # self.root.withdraw()
+        self.state_stack = []
 
         # print(self.assets['backgrounds'])
 
     def run(self):
         while self.running:
-            self.root.update()
             self.display.fill((255, 255, 255))
             self.scenemap.render(self.display)
 
@@ -103,35 +99,6 @@ class Editor():
                         if asset_type == 'bg_interactables':
                             next_scene_name:str = 'none'
                             scenes:list = get_file_names('assets/scenes')
-                            # Creating tkinter window
-                            root = tk.Tk()
-                            root.title('New scenename')
-                            # Creating stringvar
-                            scene_var = tk.StringVar()
-                            scene_var.set(next_scene_name)
-                            # Creating apply func
-                            def apply():
-                                next_scene_name = scene_var.get()
-                                self.scenemap.scene_map.append({
-                                    'name': get_file_names(BASE_IMG_PATH + str(self.surf_list[self.surf_type]), '_')[self.surf_variant],
-                                    'type': self.surf_list[self.surf_type],
-                                    'subtype': self.surf_list[self.surf_type].split('_')[0],
-                                    'variant': self.surf_variant, 
-                                    'pos': (mpos[0], mpos[1]), 
-                                    'size': pygame.Surface.get_size(self.assets[self.surf_list[self.surf_type]][self.surf_variant]),
-                                    'next_scene': next_scene_name
-                                })
-                                root.destroy()
-                            # Creating dropdown menu
-                            tk.Label(root, text='Next scene:').grid(row=1, column=0)
-                            bg_dropdown = ttk.Combobox(root, textvariable=scene_var, width=20)
-                            bg_dropdown['values'] = scenes
-                            bg_dropdown.grid(row=1, column=1, columnspan=2)
-                            bg_dropdown.current()
-                            # Creating button
-                            tk.Button(root, text='Apply', width=10, command=apply).grid(row=3, column=0)
-                            # Displaying menu
-                            root.mainloop()
                         else:
                             self.scenemap.scene_map.append({
                                 'name': get_file_names(BASE_IMG_PATH + str(self.surf_list[self.surf_type]), '_')[self.surf_variant],
@@ -141,8 +108,7 @@ class Editor():
                                 'pos': (mpos[0], mpos[1]), 
                                 'size': pygame.Surface.get_size(self.assets[self.surf_list[self.surf_type]][self.surf_variant])
                             })
-
-                    print(self.scenemap.scene_map)
+                        # print(self.scenemap.scene_map)
                     if event.button == 3: # Right click
                         self.right_click = True
                     if self.shift:
@@ -165,9 +131,9 @@ class Editor():
                         self.right_click = False
                 
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_LSHIFT or pygame.K_RSHIFT:
+                    if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT:
                         self.shift = True
-                    if event.key == pygame.K_LCTRL or pygame.K_RCTRL:
+                    if event.key == pygame.K_LCTRL or event.key == pygame.K_RCTRL:
                         self.ctrl = True
 
                     if event.key == pygame.K_m:
@@ -176,88 +142,21 @@ class Editor():
                         backgrounds:list = get_file_names(BASE_IMG_PATH + 'backgrounds')
                         scenes: list = get_file_names('assets/scenes')
                         backgrounds.insert(0, 'none')
-
-                        # Creating tkinter window
-                        root = tk.Tk()
-                        root.title('Editor Menu')
-
-                        # Creating stringvar
-                        scene_var = tk.StringVar()
-                        scene_var.set(self.scene_name)
-                        bg_var = tk.StringVar()
-                        bg_var.set(self.bg)
-
-                        # creating funcs
-                        def apply():
-                            self.bg = bg_var.get()
-                            self.bg_variant = int(backgrounds.index(self.bg)) - 1
-                            if not self.scenemap.scene_bg:
-                                self.scenemap.scene_bg.append({
-                                    'variant': self.bg_variant,
-                                    'pos': (0, 0)
-                                })
-                            else:
-                                self.scenemap.scene_bg[0] = {
-                                    'variant': self.bg_variant,
-                                    'pos': (0, 0)
-                                }
-                            tk.Label(root, text=f"The background '{self.bg}' has been applied!").grid(row=2, column=0, columnspan=4)
-
-                        def save():
-                            self.scene_name = scene_var.get()
-                            self.bg = bg_var.get()
-
-                            if not scenes: # Scenes list is empty
-                                self.scenemap.save(self.scene_name)
-                                tk.Label(root, text=f"The map '{self.scene_name}' has been saved!").grid(row=2, column=0, columnspan=4)
-                            for existing_scene in scenes:
-                                if self.scene_name == existing_scene:
-                                    self.scenemap.save(self.scene_name)
-                                    tk.Label(root, text=f"The map '{self.scene_name}' has been updated!").grid(row=2, column=0, columnspan=4)
-                                else:
-                                    self.scenemap.save(self.scene_name)
-                                    tk.Label(root, text=f"The map '{self.scene_name}' has been saved!").grid(row=2, column=0, columnspan=4)
-
-                        def open():
-                            self.scene_name = scene_var.get()
-                            try:
-                                self.scenemap.load(self.scene_name)
-                            except FileNotFoundError:
-                                tk.Label(root, text=f"The map '{self.scene_name}' does not exist. Try again.").grid(row=2, column=0, columnspan=4)
-                                scene_var.set('')
-                            except:
-                                tk.Label(root, text=f"The map '{self.scene_name}' is facing an error. Import traceback and call print_exc().").grid(row=2, column=0, columnspan=4)
-                            else:
-                                tk.Label(root, text=f"The map '{self.scene_name}' loaded succesfully!").grid(row=2, column=0, columnspan=4)
-
-                        # Map name entry box
-                        tk.Label(root, text='Map Name:').grid(row=0, column=0)
-                        tk.Entry(root, textvariable=scene_var, width=20).grid(row=0, column=1, columnspan=2)
-
-                        # Background dropdown menu combobox
-                        tk.Label(root, text='Background:').grid(row=1, column=0)
-                        bg_dropdown = ttk.Combobox(root, textvariable=bg_var, width=20)
-                        bg_dropdown['values'] = backgrounds
-                        bg_dropdown.grid(row=1, column=1, columnspan=2)
-                        bg_dropdown.current()
-
-                        # Buttons
-                        tk.Button(root, text='Apply', width=10, command=apply).grid(row=3, column=0)
-                        tk.Button(root, text='Save', width=10, command=save).grid(row=3, column=1)
-                        tk.Button(root, text='Open', width=10, command=open).grid(row=3, column=2)
-                        tk.Button(root, text='Close', width=10, command=root.destroy).grid(row=3, column=3)
-
-                        # Display menu
-                        root.mainloop()
+                        ui_menu = UIMenu(self)
+                        ui_menu.enter_state()
                                 
                 if event.type == pygame.KEYUP:
-                    if event.key == pygame.K_LSHIFT or pygame.K_RSHIFT:
+                    if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT:
                         self.shift = False
-                    if event.key == pygame.K_LCTRL or pygame.K_RCTRL:
+                    if event.key == pygame.K_LCTRL or event.key == pygame.K_RCTRL:
                         self.ctrl = False
 
+            self.draw_text('testing', (50, 50))
             self.screen.blit(self.display, (0, 0))
             pygame.display.update()
             self.clock.tick(60)
+
+    def draw_text(self, text:str, pos:tuple):
+        self.display.blit(FONT.render(text, False, (0, 0, 0)), pos)
 
 Editor().run()
