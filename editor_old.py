@@ -265,7 +265,9 @@ class Editor():
             pygame.display.update()
             self.clock.tick(60)
 
-Editor().run()from scripts.scenemap import Scenemap
+Editor().run()
+
+from scripts.scenemap import Scenemap
 from scripts.utils import SCREEN_SIZE, load_images, get_file_names, BASE_IMG_PATH
 
 pygame.init()

@@ -32,6 +32,9 @@ class State():
         '''
         pass
 
+    def handle_event(self, event:pygame.Event):
+        pass
+
     def on_enter(self):
         '''
         Docstring for on_enter

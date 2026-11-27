@@ -1,0 +1,1 @@
+{"scene_name": "test", "scene_bg": [{"variant": 1, "pos": [0, 0]}], "scene_map": [{"name": "aliza", "type": "characters_far", "subtype": "characters", "variant": 0, "pos": [453, 346], "size": [30, 97]}, {"name": "door", "type": "util", "subtype": "util", "variant": 0, "pos": [894, 227], "size": [107, 185], "next_scene": "street"}]}

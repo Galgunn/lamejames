@@ -1,3 +1,16 @@
+*** pre alpha 0.1.14 *** 11/26 KM
+
+Removed use of tkinter for saving, loading, changing background.
+Added function handle_event() to state.py to get events from pygames event handler.
+Finished adding the door util asset which adds the key/value pair 'next_scene' : 'next_scene_name' to the 
+scene_map variable in scenemap.
+
+---NOTES---
+I want to finish this product hopefully by this year. I will do a quick work around to get the editor to just
+do what I need it to do. I will work with gui elements at a later date/project.
+Will need to implement the new way to handle events in game and its respective states. After that I can focus
+on transitioning scenes when player clicks on the util asset.
+
 *** pre alpha 0.1.33 *** 11/18 KM
 
 Going to stop working with tkinter for gui elements in the editor. Going to make my own ui elements buttons and entry boxes

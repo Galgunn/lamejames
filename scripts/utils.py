@@ -79,5 +79,5 @@ def get_file_names(path:str, seperator:str=None) -> list:
             filenames.append(filename.split(seperator)[0])
     return filenames
 
-def create_text_surf(text:str, text_color:tuple) -> pygame.Surface:
-    return FONT.render(text, False, text_color)
+def draw_text(text:str, text_color:tuple=(0, 0, 0)):
+     return FONT.render(text, True, text_color)
