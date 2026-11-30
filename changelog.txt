@@ -1,4 +1,4 @@
-*** pre alpha 0.1.14 *** 11/26 KM
+*** pre alpha 0.1.34 *** 11/26 KM
 
 Removed use of tkinter for saving, loading, changing background.
 Added function handle_event() to state.py to get events from pygames event handler.
