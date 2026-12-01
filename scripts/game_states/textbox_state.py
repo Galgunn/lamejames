@@ -55,7 +55,7 @@ class Textbox(State):
             self.cursor.update(self.scenemap, mpos)
             self.scrolling_text.update()
     
-            if self.game.state_interaction_options['left_click']['just_pressed']:
+            if self.game.player_controls['left_click']['just_pressed']:
                 self.scrolling_text.advance()
                 
                 if self.scrolling_text.dialogue_complete:

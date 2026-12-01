@@ -33,8 +33,11 @@ class GameState(State):
         for asset in self.scenemap.get_assets_around(mpos):
             if asset['type'] in INTERACTABLE_ASSET_TYPES:
                 asset_rect = pygame.FRect(asset['pos'], asset['size'])
-                if asset_rect.collidepoint(mpos) and self.game.state_interaction_options['left_click']['just_pressed'] == True:
-                    interacting = True
+                if asset_rect.collidepoint(mpos) and self.game.player_controls['left_click']['just_pressed'] == True:
+                    if asset['type'] == 'util':
+                        self.scenemap.load(asset['next_scene'])
+                    else:
+                        interacting = True
 
         if interacting:
             self.start_interaction(asset)

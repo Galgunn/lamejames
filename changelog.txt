@@ -1,3 +1,15 @@
+*** pre alpha 0.1.35 *** 11/30 KM
+
+Transition util doors work properly
+change variable name state_interaction_options to player_controls in game.py
+
+---NOTES---
+There is 3 things I will be focusing on:
+    editor - add a function that will allow me to create rects. Will be used for utilities
+    game - work on the inventory state. Can start with creating assets
+         - work on the menu state
+Right now Im making progress on the logic to create a rect by draging across the editor screen
+
 *** pre alpha 0.1.34 *** 11/26 KM
 
 Removed use of tkinter for saving, loading, changing background.

@@ -1,6 +1,7 @@
 import pygame, sys
 from scripts.utils import *
 from scripts.game_states.main_menu import MainMenu
+from scripts.game_states.game_state import GameState
 from scripts.cursor import Cursor
 from scripts.scenemap import Scenemap
 
@@ -19,7 +20,6 @@ class Game:
         self.clock: pygame.Clock
         self.running: bool
         self.state_stack: list
-        self.transitioning: bool
         self.state_interaction_options: dict
         self.assets: dict
         self.flags: set
@@ -36,15 +36,13 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
         self.state_stack = []
-        self.transitioning = False
 
         self.test_surf = pygame.Surface((50, 50))
         self.test_surf.fill('white')
 
-        self.state_interaction_options = {
+        self.player_controls = { # I'm thinking of this as the control the player has access to
             'escape': {'just_pressed': False},
             'left_click': {'just_pressed': False},
-            'enter': {'just_pressed': False}
         }
 
         self.assets = {
@@ -55,7 +53,7 @@ class Game:
             'cursor_magnify': load_image('cursors/cursor_magnify.png'),
             'evidence_far': load_images('evidence_far'),
             'evidence_close': load_images('evidence_close'),
-            'bg_interactables': load_images('bg_interactables')
+            'util': load_images('util')
         }
 
         self.dialogue_data = {
@@ -90,10 +88,8 @@ class Game:
             # print(f"flags: {self.flags}")
             # print(f"used_flags: {self.used_interactions}")
 
-            for key in self.state_interaction_options:
-                self.state_interaction_options[key]['just_pressed'] = False
-            for key in self.testing_keys:
-                self.testing_keys[key] = False
+            for key in self.player_controls:
+                self.player_controls[key]['just_pressed'] = False
 
             self.event_handler()
             self.update()
@@ -106,7 +102,6 @@ class Game:
         
         Calls the update() fucntion for the last state object in the state stack
         '''
-        self.transitioning = False
         self.state_stack[-1].update()
 
     def render(self):
@@ -130,7 +125,7 @@ class Game:
         
         Creates the main menu state object and adds it to the state stack
         '''
-        self.game_state = MainMenu(self)
+        self.game_state = GameState(self)
         self.state_stack.append(self.game_state)
     
     def reset_keys(self):
@@ -157,16 +152,14 @@ class Game:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+                elif self.state_stack:
+                    self.state_stack[-1].handle_event(event)
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_RETURN:
-                        self.state_interaction_options['enter']['just_pressed'] = True
                     if event.key == pygame.K_ESCAPE:
-                        self.state_interaction_options['escape']['just_pressed'] = True
-                    if event.key == pygame.K_i:
-                        self.testing_keys['i'] = True
+                        self.player_controls['escape']['just_pressed'] = True
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 1:
-                        self.state_interaction_options['left_click']['just_pressed'] = True
+                        self.player_controls['left_click']['just_pressed'] = True
 
 # Runs the game.py file as a script
 if __name__ == '__main__':
